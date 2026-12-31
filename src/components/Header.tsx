@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Link2, Play, RotateCcw, Crosshair } from 'lucide-react';
+import { Check, HelpCircle, Link2, Play, RotateCcw, Crosshair } from 'lucide-react';
 import { SCENARIO_PRESETS } from '../sim/presets';
 import type { ScenarioPreset } from '../sim/types';
 
@@ -12,6 +12,7 @@ interface HeaderProps {
   onRunMonteCarlo: () => void;
   onCopyLink: () => Promise<void> | void;
   onReset: () => void;
+  onOpenGuide: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -23,6 +24,7 @@ export const Header: React.FC<HeaderProps> = ({
   onRunMonteCarlo,
   onCopyLink,
   onReset,
+  onOpenGuide,
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -120,6 +122,15 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            className="inline-flex items-center gap-1.5 rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 font-mono text-[11px] text-amber-300 transition-colors hover:border-amber-500/60 hover:bg-amber-500/10 cursor-pointer"
+          >
+            <HelpCircle className="h-3.5 w-3.5" />
+            <span>Guide</span>
           </button>
         </div>
       </div>

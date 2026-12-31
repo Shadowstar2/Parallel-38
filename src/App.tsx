@@ -3,6 +3,7 @@ import { DistributionCharts } from './components/DistributionCharts';
 import { EventLog } from './components/EventLog';
 import { Header } from './components/Header';
 import { KpiCards } from './components/KpiCards';
+import { ManualModal } from './components/ManualModal';
 import { Sidebar } from './components/Sidebar';
 import { TimelineExplorer } from './components/TimelineExplorer';
 import { runMonteCarlo, runSingleTimeline } from './sim/engine';
@@ -44,6 +45,7 @@ export const App: React.FC = () => {
   const [seed, setSeed] = useState<number>(initialConfig.seed);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
 
   const [mcResult, setMcResult] = useState<{
     summary: MonteCarloSummary;
@@ -183,6 +185,7 @@ export const App: React.FC = () => {
         onRunMonteCarlo={handleRunMonteCarlo}
         onCopyLink={handleCopyLink}
         onReset={handleReset}
+        onOpenGuide={() => setIsGuideOpen(true)}
       />
 
       <div className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col lg:flex-row">
@@ -238,6 +241,8 @@ export const App: React.FC = () => {
           </footer>
         </main>
       </div>
+
+      <ManualModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
     </div>
   );
 };
