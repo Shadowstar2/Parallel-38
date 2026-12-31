@@ -19,6 +19,7 @@ interface TimelineExplorerProps {
   isPlaying: boolean;
   onSelectIndex: (idx: number) => void;
   onTogglePlay: () => void;
+  mapPanel?: React.ReactNode;
 }
 
 const PHASE_BADGE: Record<SimulationPhase, string> = {
@@ -67,6 +68,7 @@ export const TimelineExplorer: React.FC<TimelineExplorerProps> = ({
   isPlaying,
   onSelectIndex,
   onTogglePlay,
+  mapPanel,
 }) => {
   const safeIdx = Math.min(Math.max(0, selectedIndex), Math.max(0, states.length - 1));
   const current = states[safeIdx];
@@ -214,10 +216,21 @@ export const TimelineExplorer: React.FC<TimelineExplorerProps> = ({
         </div>
       </div>
 
-      {/* 2 Area Charts */}
-      <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-2">
+      {/* Map + 2 Stacked Area Charts */}
+      <div
+        className={`mt-4 grid grid-cols-1 gap-3 ${
+          mapPanel ? 'xl:grid-cols-12' : 'xl:grid-cols-2'
+        }`}
+      >
+        {mapPanel && <div className="xl:col-span-5">{mapPanel}</div>}
+
+        <div
+          className={`flex flex-col gap-3 ${
+            mapPanel ? 'xl:col-span-7' : 'contents'
+          }`}
+        >
         {/* Chart 1: Force & Unmanned Decay */}
-        <div className="rounded border border-zinc-800/80 bg-zinc-950/60 p-3">
+        <div className="flex-1 rounded border border-zinc-800/80 bg-zinc-950/60 p-3">
           <div className="mb-2 flex items-center justify-between">
             <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-300">
               Force, Unmanned &amp; Munitions Index (%)
@@ -294,7 +307,7 @@ export const TimelineExplorer: React.FC<TimelineExplorerProps> = ({
         </div>
 
         {/* Chart 2: Seoul Integrity, Regime Stability & Supply Shock */}
-        <div className="rounded border border-zinc-800/80 bg-zinc-950/60 p-3">
+        <div className="flex-1 rounded border border-zinc-800/80 bg-zinc-950/60 p-3">
           <div className="mb-2 flex items-center justify-between">
             <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-300">
               Seoul Integrity, Regime Stability &amp; Shock
@@ -356,6 +369,7 @@ export const TimelineExplorer: React.FC<TimelineExplorerProps> = ({
               </AreaChart>
             </ResponsiveContainer>
           </div>
+        </div>
         </div>
       </div>
 

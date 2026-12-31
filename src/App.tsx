@@ -4,6 +4,7 @@ import { EventLog } from './components/EventLog';
 import { Header } from './components/Header';
 import { KpiCards } from './components/KpiCards';
 import { ManualModal } from './components/ManualModal';
+import { PeninsulaMap } from './components/PeninsulaMap';
 import { Sidebar } from './components/Sidebar';
 import { TimelineExplorer } from './components/TimelineExplorer';
 import { runMonteCarlo, runSingleTimeline } from './sim/engine';
@@ -229,6 +230,13 @@ export const App: React.FC = () => {
               setSelectedIndex(idx);
             }}
             onTogglePlay={handleTogglePlay}
+            mapPanel={
+              <PeninsulaMap
+                state={currentState}
+                params={params}
+                worstSouthwardPeakKm={currentState.worstSouthwardPeakKm}
+              />
+            }
           />
 
           <EventLog events={timeline.finalState.events} currentTick={currentState.tick} />
