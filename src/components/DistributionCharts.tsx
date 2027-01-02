@@ -4,6 +4,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -20,6 +21,12 @@ interface BarDatum {
   name: string;
   value: number;
   color: string;
+}
+
+function formatPctLabel(value: unknown): string {
+  const num = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(num) || num <= 0) return '0%';
+  return `${num.toFixed(1)}%`;
 }
 
 const DarkTooltip: React.FC<{
@@ -108,7 +115,7 @@ export const DistributionCharts: React.FC<DistributionChartsProps> = ({
               <BarChart
                 data={chart.data}
                 layout="vertical"
-                margin={{ top: 4, right: 16, left: 4, bottom: 2 }}
+                margin={{ top: 4, right: 48, left: 4, bottom: 2 }}
               >
                 <CartesianGrid stroke="#27272a" strokeDasharray="3 3" horizontal={false} />
                 <XAxis
@@ -127,11 +134,25 @@ export const DistributionCharts: React.FC<DistributionChartsProps> = ({
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip content={<DarkTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
+                <Tooltip
+                  content={<DarkTooltip />}
+                  cursor={{ fill: 'rgba(255,255,255,0.03)', stroke: 'none' }}
+                />
                 <Bar dataKey="value" radius={[0, 2, 2, 0]} barSize={14} isAnimationActive={false}>
                   {chart.data.map((entry) => (
                     <Cell key={entry.name} fill={entry.color} fillOpacity={0.85} />
                   ))}
+                  <LabelList
+                    dataKey="value"
+                    position="right"
+                    offset={6}
+                    formatter={formatPctLabel}
+                    style={{
+                      fill: '#e4e4e7',
+                      fontSize: 11,
+                      fontFamily: 'JetBrains Mono, monospace',
+                    }}
+                  />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
