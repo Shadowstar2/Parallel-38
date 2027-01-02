@@ -91,7 +91,7 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
   const [hoveredId, setHoveredId] = useState<MarkerId | null>(null);
   const [pinnedId, setPinnedId] = useState<MarkerId | null>(null);
 
-  const activeMarkerId = hoveredId ?? pinnedId;
+  const activeMarkerId = pinnedId;
 
   // Negative frontlineDeltaKm moves south (+Y). Positive moves north (-Y).
   const flotDy = clamp(-state.frontlineDeltaKm * PX_PER_KM, -74, 74);
@@ -309,7 +309,7 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
 
         {/* Click hint */}
         <div className="pointer-events-none absolute top-2.5 right-2.5 z-10 rounded border border-zinc-800/80 bg-zinc-950/80 px-1.5 py-0.5 font-mono text-[9px] text-zinc-500">
-          Hover / click nodes
+          Click nodes to inspect
         </div>
 
         <svg
@@ -317,6 +317,7 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
           className="h-full max-h-[430px] w-full select-none"
           role="img"
           aria-label="Interactive stylized tactical map of the Korean Peninsula"
+          onClick={() => setPinnedId(null)}
         >
           <defs>
             <clipPath id="p38-peninsula-clip">
@@ -582,10 +583,16 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
             className="cursor-pointer"
             onMouseEnter={() => setHoveredId('yalu')}
             onMouseLeave={() => setHoveredId(null)}
-            onClick={() => handleTogglePin('yalu')}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleTogglePin('yalu');
+            }}
           >
             {state.chinaEntered && (
               <circle r="11" fill="none" stroke="#f59e0b" strokeWidth="1.5" className="p38-pulse-fast" />
+            )}
+            {(hoveredId === 'yalu' || pinnedId === 'yalu') && (
+              <circle r="9" fill="none" stroke="#fbbf24" strokeOpacity="0.65" strokeWidth="1" />
             )}
             <circle
               r={pinnedId === 'yalu' ? 6 : 4.5}
@@ -611,7 +618,10 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
             className="cursor-pointer"
             onMouseEnter={() => setHoveredId('pyongyang')}
             onMouseLeave={() => setHoveredId(null)}
-            onClick={() => handleTogglePin('pyongyang')}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleTogglePin('pyongyang');
+            }}
           >
             <circle
               r="9"
@@ -620,6 +630,9 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
               strokeWidth="1.2"
               className="p38-pulse-ring"
             />
+            {(hoveredId === 'pyongyang' || pinnedId === 'pyongyang') && (
+              <circle r="9" fill="none" stroke={pyongyangColor} strokeOpacity="0.7" strokeWidth="1.2" />
+            )}
             <circle
               r={pinnedId === 'pyongyang' ? 5.5 : 4.2}
               fill={pyongyangColor}
@@ -645,7 +658,10 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
             className="cursor-pointer"
             onMouseEnter={() => setHoveredId('seoul')}
             onMouseLeave={() => setHoveredId(null)}
-            onClick={() => handleTogglePin('seoul')}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleTogglePin('seoul');
+            }}
           >
             <circle
               r="11"
@@ -654,6 +670,9 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
               strokeWidth="1.5"
               className={state.seoulIntegrity < 55 ? 'p38-pulse-fast' : 'p38-pulse-ring'}
             />
+            {(hoveredId === 'seoul' || pinnedId === 'seoul') && (
+              <circle r="9.5" fill="none" stroke={seoulColor} strokeOpacity="0.75" strokeWidth="1.2" />
+            )}
             <circle
               r={pinnedId === 'seoul' ? 6 : 4.8}
               fill={seoulColor}
@@ -678,10 +697,16 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
             className="cursor-pointer"
             onMouseEnter={() => setHoveredId('busan')}
             onMouseLeave={() => setHoveredId(null)}
-            onClick={() => handleTogglePin('busan')}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleTogglePin('busan');
+            }}
           >
             {state.usReinforcementsArrived && (
               <circle r="9" fill="none" stroke="#06b6d4" strokeWidth="1.2" className="p38-pulse-ring" />
+            )}
+            {(hoveredId === 'busan' || pinnedId === 'busan') && (
+              <circle r="8.5" fill="none" stroke="#22d3ee" strokeOpacity="0.75" strokeWidth="1.2" />
             )}
             <rect
               x="-4"
@@ -712,8 +737,14 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
             className="cursor-pointer"
             onMouseEnter={() => setHoveredId('japan')}
             onMouseLeave={() => setHoveredId(null)}
-            onClick={() => handleTogglePin('japan')}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleTogglePin('japan');
+            }}
           >
+            {(hoveredId === 'japan' || pinnedId === 'japan') && (
+              <circle r="8.5" fill="none" stroke="#22d3ee" strokeOpacity="0.75" strokeWidth="1.2" />
+            )}
             <circle
               r={pinnedId === 'japan' ? 5.5 : 4.2}
               fill="#06b6d4"
@@ -770,13 +801,15 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
             ROK
           </text>
         </svg>
+      </div>
 
-        {/* Hover / Click-to-pin mini-inspector overlay */}
-        {activeDetail && (
-          <div className="absolute right-2.5 bottom-2.5 left-2.5 z-20 rounded border border-zinc-700 bg-zinc-950/95 p-2.5 shadow-xl backdrop-blur-xs">
+      {/* Dedicated Fixed-Height Node Inspector Row (never overlaps map) */}
+      <div className="flex h-[96px] shrink-0 flex-col justify-center border-t border-zinc-800 bg-zinc-950 px-3 py-2">
+        {activeDetail ? (
+          <div>
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[11px] font-semibold text-zinc-100">
                     {activeDetail.label}
                   </span>
@@ -788,16 +821,14 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                 </div>
                 <div className="mt-0.5 text-[10px] text-zinc-500">{activeDetail.role}</div>
               </div>
-              {pinnedId && (
-                <button
-                  type="button"
-                  onClick={() => setPinnedId(null)}
-                  className="rounded border border-zinc-800 p-0.5 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 cursor-pointer"
-                  aria-label="Unpin inspector"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setPinnedId(null)}
+                className="shrink-0 rounded border border-zinc-800 bg-zinc-900 p-0.5 text-zinc-400 transition-colors hover:border-zinc-600 hover:text-zinc-200 cursor-pointer"
+                aria-label="Close node inspector"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
             <div className="mt-2 grid grid-cols-3 gap-1.5 border-t border-zinc-800/80 pt-1.5 font-mono text-[9.5px] tabular-nums">
               {activeDetail.metrics.map((m) => (
@@ -807,6 +838,11 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                 </div>
               ))}
             </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] text-zinc-500">
+            <Info className="h-3 w-3 shrink-0" />
+            <span>Click any node on the map to inspect its status.</span>
           </div>
         )}
       </div>
@@ -832,12 +868,6 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
               <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
                 Map Key
               </span>
-              {!activeDetail && (
-                <span className="inline-flex items-center gap-1 text-[9px] text-zinc-500">
-                  <Info className="h-2.5 w-2.5" />
-                  Click node to pin
-                </span>
-              )}
             </div>
 
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
