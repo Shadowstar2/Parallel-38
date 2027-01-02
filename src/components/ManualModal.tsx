@@ -60,7 +60,6 @@ const QUICK_START_STEPS = [
 
 const SLIDER_DETAILS: Array<{
   name: string;
-  key: string;
   accent: string;
   mechanism: string;
   low: string;
@@ -68,7 +67,6 @@ const SLIDER_DETAILS: Array<{
 }> = [
   {
     name: 'US Alliance Commitment',
-    key: 'usAllianceCommitment',
     accent: 'text-cyan-400',
     mechanism: 'Controls US reinforcement arrival delay (delayed/minimal at low end down to rapid early surge) and allied air sortie rate.',
     low: 'Slow or absent reinforcements; ROK shoulders opening weeks with fewer airframes and interceptors.',
@@ -76,23 +74,20 @@ const SLIDER_DETAILS: Array<{
   },
   {
     name: 'US Escalation Posture',
-    key: 'usEscalationPosture',
     accent: 'text-amber-400',
-    mechanism: 'Sets rules of engagement from defensive-only containment up to deep strikes against rear C2, rail nodes, and leadership targets.',
-    low: 'Restrained, mostly defensive posture; keeps conflict conventional longer (lower L1–L4 risk).',
-    high: 'Early L1 deep-strike campaign; degrades DPRK stability faster while increasing nuclear escalation risk.',
+    mechanism: 'Sets rules of engagement from defensive-only containment up to deep strikes against rear command posts, rail nodes, and leadership targets.',
+    low: 'Restrained, mostly defensive posture; keeps conflict conventional longer (lower nuclear escalation risk).',
+    high: 'Early deep-strike campaign; degrades DPRK stability faster while increasing nuclear escalation risk.',
   },
   {
     name: 'China Intervention Threshold',
-    key: 'chinaInterventionThreshold',
     accent: 'text-red-400',
-    mechanism: 'Percent of DPRK regime collapse tolerated before PRC buffer troops enter (triggers when stability < 100 − threshold). Higher = later entry.',
+    mechanism: 'Share of DPRK regime collapse tolerated before PRC buffer troops enter (higher values mean Beijing waits longer before stepping in).',
     low: 'Very tight Beijing red line; PLA buffer intervention triggers early even after modest stability loss.',
     high: 'Beijing waits for deep regime collapse before intervening, giving coalition forces more room to advance.',
   },
   {
     name: 'Russia–DPRK Support',
-    key: 'russiaDprkSupport',
     accent: 'text-red-400',
     mechanism: 'Indirect resupply rate of artillery shells, fuel, and electronic warfare (EW) jamming backing DPRK forces.',
     low: 'Minimal rail resupply and weak EW; DPRK munitions and readiness drain more rapidly.',
@@ -100,7 +95,6 @@ const SLIDER_DETAILS: Array<{
   },
   {
     name: 'Japan Logistics Support',
-    key: 'japanLogisticsSupport',
     accent: 'text-cyan-400',
     mechanism: 'Rear-area basing access, integrated missile defense support, and naval/air munitions replenishment.',
     low: 'Tight interceptor and munitions stockpiles; higher risk of operational pause or munitions exhaustion.',
@@ -108,7 +102,6 @@ const SLIDER_DETAILS: Array<{
   },
   {
     name: 'ROK Unmanned Ratio',
-    key: 'rokUnmannedRatio',
     accent: 'text-emerald-400',
     mechanism: 'Shifts combat attrition from manned ROK/US infantry and armor to the expendable drone/unmanned pool.',
     low: 'Lower initial UAV pool; manned brigades absorb more direct ground casualties and armor losses.',
@@ -116,11 +109,10 @@ const SLIDER_DETAILS: Array<{
   },
   {
     name: 'DPRK Nuclear Desperation',
-    key: 'dprkNuclearDesperation',
     accent: 'text-amber-400',
-    mechanism: 'Raises the DPRK stability threshold at which Pyongyang crosses into L2–L4 nuclear signaling and use.',
+    mechanism: 'Raises how readily Pyongyang crosses into nuclear signaling and battlefield nuclear use as regime stability drops.',
     low: 'Regime tolerates deeper conventional setbacks before risking nuclear signaling or battlefield use.',
-    high: 'Triggers L2 signaling, L3 tactical use, and L4 strategic breakdown at much higher remaining stability.',
+    high: 'Triggers nuclear signaling, tactical use, and strategic breakdown at much higher remaining stability.',
   },
 ];
 
@@ -320,7 +312,7 @@ const GLOSSARY_TERMS: Array<{ term: string; tag: string; tagClass: string; def: 
     term: 'Intervention Trigger',
     tag: 'GEOPOLITICS',
     tagClass: 'border-red-500/40 bg-red-500/10 text-red-300',
-    def: 'Threshold condition causing outside powers to step in — e.g., PRC buffer entry when DPRK stability drops below (100 − China Threshold).',
+    def: 'Threshold condition causing outside powers to step in — for example, Chinese buffer forces entering once North Korean stability drops past Beijing’s tolerance level.',
   },
 ];
 
@@ -480,8 +472,8 @@ export const ManualModal: React.FC<ManualModalProps> = ({ isOpen, onClose }) => 
           {activeTab === 'sliders' && (
             <div className="space-y-3">
               <p className="text-xs leading-relaxed text-zinc-400">
-                All 7 parameters in <span className="font-mono text-zinc-200">GeopoliticalParams</span>{' '}
-                use a <span className="font-mono text-zinc-200 tabular-nums">0–100</span> scale.
+                All 7 sliders use a{' '}
+                <span className="font-mono text-zinc-200 tabular-nums">0–100</span> scale.
                 Dragging a slider updates the single timeline immediately; click{' '}
                 <span className="font-mono text-amber-300">Run Monte Carlo (1,000x)</span> to
                 refresh the ensemble probabilities and sensitivity chart.
@@ -490,13 +482,10 @@ export const ManualModal: React.FC<ManualModalProps> = ({ isOpen, onClose }) => 
               <div className="space-y-2.5">
                 {SLIDER_DETAILS.map((s) => (
                   <div
-                    key={s.key}
+                    key={s.name}
                     className="rounded border border-zinc-800 bg-zinc-900/40 p-3.5"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className={`font-mono text-xs font-semibold ${s.accent}`}>{s.name}</h3>
-                      <span className="font-mono text-[10px] text-zinc-500">{s.key}</span>
-                    </div>
+                    <h3 className={`font-mono text-xs font-semibold ${s.accent}`}>{s.name}</h3>
                     <p className="mt-1 text-xs leading-relaxed text-zinc-300">{s.mechanism}</p>
                     <div className="mt-2 grid grid-cols-1 gap-2 text-[11px] sm:grid-cols-2">
                       <div className="rounded border border-zinc-800/80 bg-zinc-950/75 px-2.5 py-1.5 text-zinc-400">
@@ -621,8 +610,9 @@ export const ManualModal: React.FC<ManualModalProps> = ({ isOpen, onClose }) => 
                     strictly zero backend, zero telemetry, and zero external tile or API calls.
                   </li>
                   <li>
-                    • <strong className="font-mono text-zinc-100">Non-negative clamping</strong> —
-                    all force pools, indices, and deltas are guarded against NaN and negative drift.
+                    • <strong className="font-mono text-zinc-100">Bounded calculations</strong> —
+                    every force count, index, and frontline measurement is kept within valid limits
+                    so values never go negative or break.
                   </li>
                 </ul>
               </div>
