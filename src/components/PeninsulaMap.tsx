@@ -820,7 +820,7 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
         const flotStroke = isNorthGain ? '#34d399' : '#f87171';
 
         const keyItemClass = (active: boolean, activeClass: string) =>
-          `flex items-center gap-2 rounded border px-2 py-1 transition-colors ${
+          `flex items-start gap-2 rounded border px-2 py-1.5 transition-colors ${
             active
               ? activeClass
               : 'border-zinc-800/70 bg-zinc-900/35 text-zinc-400'
@@ -843,7 +843,13 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {/* MDL (0 km) */}
               <div className={keyItemClass(false, '')}>
-                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="10"
+                  viewBox="0 0 20 10"
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   <line
                     x1="1"
                     y1="5"
@@ -855,10 +861,10 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                     strokeDasharray="3 3"
                   />
                 </svg>
-                <span className="min-w-0 truncate text-[9px] leading-tight">
-                  <strong className="font-semibold text-zinc-300">MDL (0 km)</strong>{' '}
+                <div className="flex flex-col text-[9px] leading-tight">
+                  <strong className="font-semibold text-zinc-300">MDL (0 km)</strong>
                   <span className="text-zinc-500">DMZ border</span>
-                </span>
+                </div>
               </div>
 
               {/* FLOT */}
@@ -870,7 +876,13 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                     : 'border-red-500/40 bg-red-500/10 text-red-200'
                 )}
               >
-                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="10"
+                  viewBox="0 0 20 10"
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   <line
                     x1="1"
                     y1="5"
@@ -891,14 +903,14 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                     strokeLinecap="round"
                   />
                 </svg>
-                <span className="min-w-0 truncate text-[9px] leading-tight">
+                <div className="flex flex-col text-[9px] leading-tight">
                   <strong className={`font-semibold ${hasTerritorialDelta ? '' : 'text-zinc-300'}`}>
                     FLOT
-                  </strong>{' '}
+                  </strong>
                   <span className={hasTerritorialDelta ? 'opacity-80' : 'text-zinc-500'}>
                     Current frontline
                   </span>
-                </span>
+                </div>
               </div>
 
               {/* Worst South Peak */}
@@ -908,7 +920,13 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                   'border-red-500/35 bg-red-500/8 text-red-200'
                 )}
               >
-                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="10"
+                  viewBox="0 0 20 10"
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   <line
                     x1="1"
                     y1="5"
@@ -920,14 +938,14 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                     strokeDasharray="2 2.5"
                   />
                 </svg>
-                <span className="min-w-0 truncate text-[9px] leading-tight">
+                <div className="flex flex-col text-[9px] leading-tight">
                   <strong className={`font-semibold ${hasWorstPeak ? '' : 'text-zinc-300'}`}>
                     Worst South Peak
-                  </strong>{' '}
+                  </strong>
                   <span className={hasWorstPeak ? 'opacity-80' : 'text-zinc-500'}>
                     Deepest DPRK push
                   </span>
-                </span>
+                </div>
               </div>
 
               {/* Territorial Delta */}
@@ -939,7 +957,13 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                     : 'border-red-500/35 bg-red-500/8 text-red-200'
                 )}
               >
-                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="10"
+                  viewBox="0 0 20 10"
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   <rect
                     x="1"
                     y="1.5"
@@ -953,14 +977,14 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                     strokeWidth="0.7"
                   />
                 </svg>
-                <span className="min-w-0 truncate text-[9px] leading-tight">
+                <div className="flex flex-col text-[9px] leading-tight">
                   <strong className={`font-semibold ${hasTerritorialDelta ? '' : 'text-zinc-300'}`}>
                     Territorial Delta
-                  </strong>{' '}
+                  </strong>
                   <span className={hasTerritorialDelta ? 'opacity-80' : 'text-zinc-500'}>
-                    vs. MDL
+                    Gain/loss vs. MDL
                   </span>
-                </span>
+                </div>
               </div>
 
               {/* Seoul / Pyongyang Status */}
@@ -970,7 +994,13 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                   'border-amber-500/35 bg-amber-500/8 text-amber-200'
                 )}
               >
-                <svg width="20" height="12" viewBox="0 0 20 12" className="shrink-0" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="12"
+                  viewBox="0 0 20 12"
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   <circle cx="4" cy="6" r="3" fill="none" stroke="#10b981" strokeOpacity="0.7" strokeWidth="1" />
                   <circle cx="4" cy="6" r="1.4" fill="#10b981" />
                   <circle cx="10" cy="6" r="3" fill="none" stroke="#f59e0b" strokeOpacity="0.7" strokeWidth="1" />
@@ -978,24 +1008,30 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                   <circle cx="16" cy="6" r="3" fill="none" stroke="#ef4444" strokeOpacity="0.7" strokeWidth="1" />
                   <circle cx="16" cy="6" r="1.4" fill="#ef4444" />
                 </svg>
-                <span className="min-w-0 truncate text-[9px] leading-tight">
+                <div className="flex flex-col text-[9px] leading-tight">
                   <strong className={`font-semibold ${statusStressed ? '' : 'text-zinc-300'}`}>
                     Seoul / Pyongyang
-                  </strong>{' '}
+                  </strong>
                   <span className={statusStressed ? 'opacity-80' : 'text-zinc-500'}>
-                    &gt;75 / 40–75 / &lt;40%
+                    &gt;75% · 40–75% · &lt;40%
                   </span>
-                </span>
+                </div>
               </div>
 
-              {/* Barrage / Deep Strikes */}
+              {/* Barrage / Strikes */}
               <div
                 className={keyItemClass(
                   strikesActive,
                   'border-amber-500/45 bg-amber-500/10 text-amber-200'
                 )}
               >
-                <svg width="20" height="12" viewBox="0 0 20 12" className="shrink-0" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="12"
+                  viewBox="0 0 20 12"
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   <path
                     d="M 1 10 Q 10 0, 19 9"
                     fill="none"
@@ -1006,14 +1042,14 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                     className={strikesActive ? 'p38-barrage-arc' : undefined}
                   />
                 </svg>
-                <span className="min-w-0 truncate text-[9px] leading-tight">
+                <div className="flex flex-col text-[9px] leading-tight">
                   <strong className={`font-semibold ${strikesActive ? '' : 'text-zinc-300'}`}>
-                    Barrage / Deep Strikes
-                  </strong>{' '}
+                    Barrage / Strikes
+                  </strong>
                   <span className={strikesActive ? 'opacity-80' : 'text-zinc-500'}>
-                    Active fire
+                    Active fire arcs
                   </span>
-                </span>
+                </div>
               </div>
 
               {/* PRC Buffer (full width row in 2-col grid) */}
@@ -1023,7 +1059,13 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                   'border-red-500/55 bg-red-950/50 text-amber-200'
                 )}`}
               >
-                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                <svg
+                  width="20"
+                  height="10"
+                  viewBox="0 0 20 10"
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   <rect
                     x="1"
                     y="1.5"
@@ -1037,16 +1079,16 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
                     strokeDasharray={state.chinaEntered ? '3 2' : undefined}
                   />
                 </svg>
-                <span className="min-w-0 flex-1 truncate text-[9px] leading-tight">
+                <div className="flex flex-1 flex-col text-[9px] leading-tight">
                   <strong className={`font-semibold ${state.chinaEntered ? 'text-amber-300' : 'text-zinc-300'}`}>
                     PRC Buffer
-                  </strong>{' '}
+                  </strong>
                   <span className={state.chinaEntered ? 'text-red-200/90' : 'text-zinc-500'}>
-                    — China intervention zone {state.chinaEntered ? 'active' : '(monitoring Yalu/Tumen border)'}
+                    China intervention zone (Yalu/Tumen)
                   </span>
-                </span>
+                </div>
                 {state.chinaEntered && (
-                  <span className="shrink-0 rounded border border-amber-500/50 bg-amber-500/15 px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-amber-300">
+                  <span className="shrink-0 self-center rounded border border-amber-500/50 bg-amber-500/15 px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-amber-300">
                     Active
                   </span>
                 )}
