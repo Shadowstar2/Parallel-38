@@ -274,7 +274,19 @@ export const App: React.FC = () => {
             }
           />
 
-          <EventLog events={timeline.finalState.events} currentTick={currentState.tick} />
+          <EventLog
+            events={timeline.finalState.events}
+            currentTick={currentState.tick}
+            onSelectTick={(tick) => {
+              const targetIdx = timeline.states.findIndex((s) => s.tick === tick);
+              setIsPlaying(false);
+              setSelectedIndex(
+                targetIdx >= 0
+                  ? targetIdx
+                  : Math.min(Math.max(0, tick), Math.max(0, timeline.states.length - 1))
+              );
+            }}
+          />
 
           <footer className="border-t border-zinc-800/80 pt-3 pb-2 text-center font-mono text-[10px] leading-relaxed text-zinc-500">
             Disclaimer: Parallel 38 is an abstract, open-source educational conflict simulation using
