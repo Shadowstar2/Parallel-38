@@ -5,9 +5,15 @@ import { Header } from './components/Header';
 import { KpiCards } from './components/KpiCards';
 import { ManualModal } from './components/ManualModal';
 import { PeninsulaMap } from './components/PeninsulaMap';
+import { SensitivityPanel } from './components/SensitivityPanel';
 import { Sidebar } from './components/Sidebar';
 import { TimelineExplorer } from './components/TimelineExplorer';
-import { runMonteCarlo, runSingleTimeline } from './sim/engine';
+import {
+  runMonteCarlo,
+  runSensitivityAnalysis,
+  runSingleTimeline,
+  type SensitivityMetric,
+} from './sim/engine';
 import {
   decodeParamsFromQuery,
   DEFAULT_MAX_TICKS,
@@ -20,6 +26,7 @@ import {
 import type { GeopoliticalParams, MonteCarloSummary, ScenarioPreset } from './sim/types';
 
 const MONTE_CARLO_RUNS = 1000;
+const SENSITIVITY_RUNS_PER_TEST = 150;
 
 function findMatchingPresetId(params: GeopoliticalParams): string | null {
   for (const preset of SCENARIO_PRESETS) {
@@ -47,6 +54,12 @@ export const App: React.FC = () => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
+  const [sensitivityMetric, setSensitivityMetric] = useState<SensitivityMetric>('duration');
+
+  const [mcConfig, setMcConfig] = useState<{ params: GeopoliticalParams; seed: number }>({
+    params: initialConfig.params,
+    seed: initialConfig.seed,
+  });
 
   const [mcResult, setMcResult] = useState<{
     summary: MonteCarloSummary;
@@ -64,6 +77,19 @@ export const App: React.FC = () => {
 
   const [mcStale, setMcStale] = useState<boolean>(false);
   const [isRunningMc, setIsRunningMc] = useState<boolean>(false);
+
+  // Sensitivity tornado chart updates when ensemble runs or metric toggle changes
+  const sensitivityRows = useMemo(
+    () =>
+      runSensitivityAnalysis(
+        mcConfig.params,
+        sensitivityMetric,
+        SENSITIVITY_RUNS_PER_TEST,
+        DEFAULT_MAX_TICKS,
+        mcConfig.seed
+      ),
+    [mcConfig, sensitivityMetric]
+  );
 
   // Single deterministic timeline updates immediately when sliders or seed change
   const timeline = useMemo(
@@ -96,6 +122,7 @@ export const App: React.FC = () => {
       const t0 = performance.now();
       const summary = runMonteCarlo(nextParams, MONTE_CARLO_RUNS, DEFAULT_MAX_TICKS, nextSeed);
       setMcResult({ summary, elapsedMs: performance.now() - t0 });
+      setMcConfig({ params: nextParams, seed: nextSeed });
       setMcStale(false);
       setIsRunningMc(false);
     }, 0);
@@ -220,6 +247,14 @@ export const App: React.FC = () => {
           <KpiCards summary={mcResult.summary} mcStale={mcStale} />
 
           <DistributionCharts summary={mcResult.summary} mcStale={mcStale} />
+
+          <SensitivityPanel
+            rows={sensitivityRows}
+            metric={sensitivityMetric}
+            onChangeMetric={setSensitivityMetric}
+            runsPerTest={SENSITIVITY_RUNS_PER_TEST}
+            mcStale={mcStale}
+          />
 
           <TimelineExplorer
             states={timeline.states}

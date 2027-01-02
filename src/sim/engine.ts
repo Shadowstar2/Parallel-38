@@ -841,3 +841,77 @@ export function runMonteCarlo(
     },
   };
 }
+
+export type SensitivityMetric = 'duration' | 'escalationL2Plus' | 'seoulIntegrity';
+
+export interface SensitivityRow {
+  key: keyof GeopoliticalParams;
+  label: string;
+  lowDelta: number;
+  highDelta: number;
+  totalSwing: number;
+}
+
+const SENSITIVITY_PARAMS: ReadonlyArray<{ key: keyof GeopoliticalParams; label: string }> = [
+  { key: 'usAllianceCommitment', label: 'US Alliance Commitment' },
+  { key: 'usEscalationPosture', label: 'US Escalation Posture' },
+  { key: 'chinaInterventionThreshold', label: 'China Intervention Threshold' },
+  { key: 'russiaDprkSupport', label: 'Russia–DPRK Support' },
+  { key: 'japanLogisticsSupport', label: 'Japan Logistics Support' },
+  { key: 'rokUnmannedRatio', label: 'ROK Unmanned Ratio' },
+  { key: 'dprkNuclearDesperation', label: 'DPRK Nuclear Desperation' },
+];
+
+function extractSensitivityMetric(summary: MonteCarloSummary, metric: SensitivityMetric): number {
+  switch (metric) {
+    case 'duration':
+      return summary.durationDays.median;
+    case 'escalationL2Plus':
+      return (
+        summary.escalationDistribution.L2 +
+        summary.escalationDistribution.L3 +
+        summary.escalationDistribution.L4
+      );
+    case 'seoulIntegrity':
+      return summary.shock.medianSeoulIntegrity;
+  }
+}
+
+/**
+ * Performs one-at-a-time ±20 sensitivity analysis across all 7 geopolitical parameters
+ * using common random numbers (same baseSeed) for low-variance comparisons.
+ */
+export function runSensitivityAnalysis(
+  baseParams: GeopoliticalParams,
+  metric: SensitivityMetric,
+  runsPerTest: number = 150,
+  maxTicks: number = DEFAULT_MAX_TICKS,
+  baseSeed: number = DEFAULT_SEED
+): SensitivityRow[] {
+  const safeBase = sanitizeParams(baseParams);
+  const baseSummary = runMonteCarlo(safeBase, runsPerTest, maxTicks, baseSeed);
+  const baseValue = extractSensitivityMetric(baseSummary, metric);
+
+  const rows: SensitivityRow[] = SENSITIVITY_PARAMS.map(({ key, label }) => {
+    const val = safeBase[key];
+    const lowParams: GeopoliticalParams = { ...safeBase, [key]: clamp(val - 20, 0, 100) };
+    const highParams: GeopoliticalParams = { ...safeBase, [key]: clamp(val + 20, 0, 100) };
+
+    const lowSummary = runMonteCarlo(lowParams, runsPerTest, maxTicks, baseSeed);
+    const highSummary = runMonteCarlo(highParams, runsPerTest, maxTicks, baseSeed);
+
+    const lowDelta = extractSensitivityMetric(lowSummary, metric) - baseValue;
+    const highDelta = extractSensitivityMetric(highSummary, metric) - baseValue;
+
+    return {
+      key,
+      label,
+      lowDelta,
+      highDelta,
+      totalSwing: Math.abs(highDelta - lowDelta),
+    };
+  });
+
+  rows.sort((a, b) => b.totalSwing - a.totalSwing);
+  return rows;
+}
