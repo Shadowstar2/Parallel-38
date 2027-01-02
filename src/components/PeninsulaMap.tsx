@@ -811,43 +811,250 @@ export const PeninsulaMap: React.FC<PeninsulaMapProps> = ({
         )}
       </div>
 
-      {/* Minimal Map Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/90 bg-zinc-900/40 px-3 py-2 font-mono text-[9.5px] text-zinc-400">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0 w-3 border-t border-dashed border-zinc-400" />
-            MDL
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              className={`inline-block h-0.5 w-3 rounded ${
-                isNorthGain ? 'bg-emerald-400' : 'bg-red-400'
-              }`}
-            />
-            FLOT
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0 w-3 border-t border-dashed border-red-400/70" />
-            Worst Peak
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              className={`inline-block h-2 w-2 rounded-xs border ${
-                state.chinaEntered
-                  ? 'border-amber-400 bg-red-500/40'
-                  : 'border-zinc-600 bg-zinc-800'
-              }`}
-            />
-            PRC Buffer
-          </span>
-        </div>
-        {!activeDetail && (
-          <span className="inline-flex items-center gap-1 text-[9px] text-zinc-500">
-            <Info className="h-2.5 w-2.5" />
-            Click node to pin
-          </span>
-        )}
-      </div>
+      {/* Always-Visible Docked Map Key */}
+      {(() => {
+        const hasTerritorialDelta = Math.abs(state.frontlineDeltaKm) > 0.2;
+        const hasWorstPeak = worstSouthwardPeakKm < -0.5;
+        const strikesActive = showBarrage || state.escalationLevel >= 1;
+        const statusStressed = state.seoulIntegrity < 75 || state.dprkRegimeStability < 40;
+        const flotStroke = isNorthGain ? '#34d399' : '#f87171';
+
+        const keyItemClass = (active: boolean, activeClass: string) =>
+          `flex items-center gap-2 rounded border px-2 py-1 transition-colors ${
+            active
+              ? activeClass
+              : 'border-zinc-800/70 bg-zinc-900/35 text-zinc-400'
+          }`;
+
+        return (
+          <div className="border-t border-zinc-800 bg-zinc-950/95 px-2.5 py-2 font-mono">
+            <div className="mb-1.5 flex items-center justify-between px-0.5">
+              <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                Map Key
+              </span>
+              {!activeDetail && (
+                <span className="inline-flex items-center gap-1 text-[9px] text-zinc-500">
+                  <Info className="h-2.5 w-2.5" />
+                  Click node to pin
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {/* MDL (0 km) */}
+              <div className={keyItemClass(false, '')}>
+                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                  <line
+                    x1="1"
+                    y1="5"
+                    x2="19"
+                    y2="5"
+                    stroke="#a1a1aa"
+                    strokeOpacity="0.7"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 3"
+                  />
+                </svg>
+                <span className="min-w-0 truncate text-[9px] leading-tight">
+                  <strong className="font-semibold text-zinc-300">MDL (0 km)</strong>{' '}
+                  <span className="text-zinc-500">DMZ border</span>
+                </span>
+              </div>
+
+              {/* FLOT */}
+              <div
+                className={keyItemClass(
+                  hasTerritorialDelta,
+                  isNorthGain
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                    : 'border-red-500/40 bg-red-500/10 text-red-200'
+                )}
+              >
+                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                  <line
+                    x1="1"
+                    y1="5"
+                    x2="19"
+                    y2="5"
+                    stroke={flotStroke}
+                    strokeWidth="3.5"
+                    strokeOpacity="0.28"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="1"
+                    y1="5"
+                    x2="19"
+                    y2="5"
+                    stroke={flotStroke}
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="min-w-0 truncate text-[9px] leading-tight">
+                  <strong className={`font-semibold ${hasTerritorialDelta ? '' : 'text-zinc-300'}`}>
+                    FLOT
+                  </strong>{' '}
+                  <span className={hasTerritorialDelta ? 'opacity-80' : 'text-zinc-500'}>
+                    Current frontline
+                  </span>
+                </span>
+              </div>
+
+              {/* Worst South Peak */}
+              <div
+                className={keyItemClass(
+                  hasWorstPeak,
+                  'border-red-500/35 bg-red-500/8 text-red-200'
+                )}
+              >
+                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                  <line
+                    x1="1"
+                    y1="5"
+                    x2="19"
+                    y2="5"
+                    stroke="#f87171"
+                    strokeOpacity={hasWorstPeak ? '0.85' : '0.55'}
+                    strokeWidth="1.1"
+                    strokeDasharray="2 2.5"
+                  />
+                </svg>
+                <span className="min-w-0 truncate text-[9px] leading-tight">
+                  <strong className={`font-semibold ${hasWorstPeak ? '' : 'text-zinc-300'}`}>
+                    Worst South Peak
+                  </strong>{' '}
+                  <span className={hasWorstPeak ? 'opacity-80' : 'text-zinc-500'}>
+                    Deepest DPRK push
+                  </span>
+                </span>
+              </div>
+
+              {/* Territorial Delta */}
+              <div
+                className={keyItemClass(
+                  hasTerritorialDelta,
+                  isNorthGain
+                    ? 'border-emerald-500/35 bg-emerald-500/8 text-emerald-200'
+                    : 'border-red-500/35 bg-red-500/8 text-red-200'
+                )}
+              >
+                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                  <rect
+                    x="1"
+                    y="1.5"
+                    width="18"
+                    height="7"
+                    rx="1"
+                    fill={isNorthGain ? '#10b981' : '#ef4444'}
+                    fillOpacity={hasTerritorialDelta ? '0.38' : '0.24'}
+                    stroke={isNorthGain ? '#34d399' : '#f87171'}
+                    strokeOpacity="0.45"
+                    strokeWidth="0.7"
+                  />
+                </svg>
+                <span className="min-w-0 truncate text-[9px] leading-tight">
+                  <strong className={`font-semibold ${hasTerritorialDelta ? '' : 'text-zinc-300'}`}>
+                    Territorial Delta
+                  </strong>{' '}
+                  <span className={hasTerritorialDelta ? 'opacity-80' : 'text-zinc-500'}>
+                    vs. MDL
+                  </span>
+                </span>
+              </div>
+
+              {/* Seoul / Pyongyang Status */}
+              <div
+                className={keyItemClass(
+                  statusStressed,
+                  'border-amber-500/35 bg-amber-500/8 text-amber-200'
+                )}
+              >
+                <svg width="20" height="12" viewBox="0 0 20 12" className="shrink-0" aria-hidden="true">
+                  <circle cx="4" cy="6" r="3" fill="none" stroke="#10b981" strokeOpacity="0.7" strokeWidth="1" />
+                  <circle cx="4" cy="6" r="1.4" fill="#10b981" />
+                  <circle cx="10" cy="6" r="3" fill="none" stroke="#f59e0b" strokeOpacity="0.7" strokeWidth="1" />
+                  <circle cx="10" cy="6" r="1.4" fill="#f59e0b" />
+                  <circle cx="16" cy="6" r="3" fill="none" stroke="#ef4444" strokeOpacity="0.7" strokeWidth="1" />
+                  <circle cx="16" cy="6" r="1.4" fill="#ef4444" />
+                </svg>
+                <span className="min-w-0 truncate text-[9px] leading-tight">
+                  <strong className={`font-semibold ${statusStressed ? '' : 'text-zinc-300'}`}>
+                    Seoul / Pyongyang
+                  </strong>{' '}
+                  <span className={statusStressed ? 'opacity-80' : 'text-zinc-500'}>
+                    &gt;75 / 40–75 / &lt;40%
+                  </span>
+                </span>
+              </div>
+
+              {/* Barrage / Deep Strikes */}
+              <div
+                className={keyItemClass(
+                  strikesActive,
+                  'border-amber-500/45 bg-amber-500/10 text-amber-200'
+                )}
+              >
+                <svg width="20" height="12" viewBox="0 0 20 12" className="shrink-0" aria-hidden="true">
+                  <path
+                    d="M 1 10 Q 10 0, 19 9"
+                    fill="none"
+                    stroke={strikesActive ? '#f59e0b' : '#ef4444'}
+                    strokeOpacity={strikesActive ? '1' : '0.65'}
+                    strokeWidth="1.4"
+                    strokeDasharray="3 2.5"
+                    className={strikesActive ? 'p38-barrage-arc' : undefined}
+                  />
+                </svg>
+                <span className="min-w-0 truncate text-[9px] leading-tight">
+                  <strong className={`font-semibold ${strikesActive ? '' : 'text-zinc-300'}`}>
+                    Barrage / Deep Strikes
+                  </strong>{' '}
+                  <span className={strikesActive ? 'opacity-80' : 'text-zinc-500'}>
+                    Active fire
+                  </span>
+                </span>
+              </div>
+
+              {/* PRC Buffer (full width row in 2-col grid) */}
+              <div
+                className={`sm:col-span-2 ${keyItemClass(
+                  state.chinaEntered,
+                  'border-red-500/55 bg-red-950/50 text-amber-200'
+                )}`}
+              >
+                <svg width="20" height="10" viewBox="0 0 20 10" className="shrink-0" aria-hidden="true">
+                  <rect
+                    x="1"
+                    y="1.5"
+                    width="18"
+                    height="7"
+                    rx="1"
+                    fill={state.chinaEntered ? '#7f1d1d' : '#18181b'}
+                    fillOpacity={state.chinaEntered ? '0.65' : '0.8'}
+                    stroke={state.chinaEntered ? '#f59e0b' : '#52525b'}
+                    strokeWidth="1.2"
+                    strokeDasharray={state.chinaEntered ? '3 2' : undefined}
+                  />
+                </svg>
+                <span className="min-w-0 flex-1 truncate text-[9px] leading-tight">
+                  <strong className={`font-semibold ${state.chinaEntered ? 'text-amber-300' : 'text-zinc-300'}`}>
+                    PRC Buffer
+                  </strong>{' '}
+                  <span className={state.chinaEntered ? 'text-red-200/90' : 'text-zinc-500'}>
+                    — China intervention zone {state.chinaEntered ? 'active' : '(monitoring Yalu/Tumen border)'}
+                  </span>
+                </span>
+                {state.chinaEntered && (
+                  <span className="shrink-0 rounded border border-amber-500/50 bg-amber-500/15 px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-amber-300">
+                    Active
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
