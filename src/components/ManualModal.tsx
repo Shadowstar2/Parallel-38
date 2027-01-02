@@ -210,6 +210,79 @@ const MAP_SYMBOLS: Array<{
   },
 ];
 
+const ESCALATION_LADDER: Array<{
+  level: string;
+  label: string;
+  badgeClass: string;
+  desc: string;
+}> = [
+  {
+    level: 'Level 0',
+    label: 'Conventional',
+    badgeClass: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+    desc: 'Standard artillery, armor, air, and drone combat only.',
+  },
+  {
+    level: 'Level 1',
+    label: 'Deep Strikes',
+    badgeClass: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300',
+    desc: 'Non-nuclear long-range strikes against rear command posts, supply lines, and infrastructure.',
+  },
+  {
+    level: 'Level 2',
+    label: 'Nuclear Signaling',
+    badgeClass: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
+    desc: 'No nuclear detonation, but heightened alerts, missile dispersal, or nuclear threats/tests used as leverage.',
+  },
+  {
+    level: 'Level 3',
+    label: 'Tactical Nuclear Use',
+    badgeClass: 'border-orange-500/50 bg-orange-500/15 text-orange-300',
+    desc: 'Small-yield nuclear weapons used on the battlefield.',
+  },
+  {
+    level: 'Level 4',
+    label: 'Strategic Breakdown',
+    badgeClass: 'border-red-500/60 bg-red-500/15 text-red-300',
+    desc: 'Full nuclear deterrence failure / strategic exchange risk.',
+  },
+];
+
+const EscalationLadderCard: React.FC = () => (
+  <div className="rounded border border-zinc-800 bg-zinc-900/45 p-3.5">
+    <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-300">
+        Escalation Levels (Level 0–4)
+      </h4>
+      <span className="font-mono text-[10px] text-zinc-500">
+        &ldquo;L&rdquo; = Level (severity ladder)
+      </span>
+    </div>
+    <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+      On the dashboard, <strong className="font-mono text-zinc-200">L0–L4</strong> simply stands
+      for <strong className="text-zinc-200">Level 0 through Level 4</strong>—a 0-to-4 ladder of
+      how severe the conflict gets (not physics or astronomy terms):
+    </p>
+    <div className="mt-2.5 space-y-1.5">
+      {ESCALATION_LADDER.map((item) => (
+        <div
+          key={item.level}
+          className="flex flex-col gap-1 rounded border border-zinc-800/80 bg-zinc-950/75 px-2.5 py-2 sm:flex-row sm:items-center sm:gap-3"
+        >
+          <span
+            className={`w-fit shrink-0 rounded border px-1.5 py-0.5 font-mono text-[9.5px] font-semibold tabular-nums ${item.badgeClass}`}
+          >
+            {item.level}
+          </span>
+          <div className="text-xs leading-snug text-zinc-400">
+            <strong className="font-semibold text-zinc-200">{item.label}:</strong> {item.desc}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 const CHART_GUIDES: Array<{ title: string; badge: string; badgeClass: string; desc: string }> = [
   {
     title: 'Duration (P50 / P90)',
@@ -218,10 +291,10 @@ const CHART_GUIDES: Array<{ title: string; badge: string; badgeClass: string; de
     desc: 'P50 (median) shows the typical conflict length where half of runs end sooner and half later. P90 shows tail risk—90% of runs conclude by this day while 10% drag longer.',
   },
   {
-    title: 'Escalation Distribution (L0–L4)',
+    title: 'Escalation Distribution (Level 0–4)',
     badge: 'BAR CHART',
     badgeClass: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
-    desc: 'Percent of the 1,000 runs reaching each maximum ceiling from L0 (Conventional) through L4 (Strategic Breakdown).',
+    desc: 'Percent of the 1,000 runs reaching each maximum severity level, where "L" stands for Level—from Level 0 (Conventional) through Level 4 (Strategic Breakdown).',
   },
   {
     title: 'Termination Causes',
@@ -281,10 +354,10 @@ const GLOSSARY_TERMS: Array<{ term: string; tag: string; tagClass: string; def: 
     def: 'The discrete simulation step. One tick equals 6 hours of conflict time (4 ticks per day; 240-tick cap = 60 days).',
   },
   {
-    term: 'L0–L4 Escalation',
+    term: 'L0–L4 Escalation Levels',
     tag: 'RISK',
     tagClass: 'border-red-500/40 bg-red-500/10 text-red-300',
-    def: 'L0 Conventional → L1 Deep Strikes → L2 Nuclear Signaling (alerts/dispersal) → L3 Tactical Nuke → L4 Strategic Breakdown.',
+    def: 'Here "L" simply stands for Level on a 0-to-4 conflict severity ladder: Level 0 Conventional → Level 1 Deep Strikes → Level 2 Nuclear Signaling → Level 3 Tactical Nuclear Use → Level 4 Strategic Breakdown.',
   },
   {
     term: 'Lanchester Attrition',
@@ -573,28 +646,33 @@ export const ManualModal: React.FC<ManualModalProps> = ({ isOpen, onClose }) => 
                   ))}
                 </div>
               </div>
+
+              <EscalationLadderCard />
             </div>
           )}
 
           {/* 4. Glossary */}
           {activeTab === 'glossary' && (
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {GLOSSARY_TERMS.map((item) => (
-                <div
-                  key={item.term}
-                  className="rounded border border-zinc-800 bg-zinc-900/40 p-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-mono text-xs font-semibold text-zinc-100">{item.term}</h3>
-                    <span
-                      className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[8.5px] font-semibold tracking-wider ${item.tagClass}`}
-                    >
-                      {item.tag}
-                    </span>
+            <div className="space-y-4">
+              <EscalationLadderCard />
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {GLOSSARY_TERMS.map((item) => (
+                  <div
+                    key={item.term}
+                    className="rounded border border-zinc-800 bg-zinc-900/40 p-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="font-mono text-xs font-semibold text-zinc-100">{item.term}</h3>
+                      <span
+                        className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[8.5px] font-semibold tracking-wider ${item.tagClass}`}
+                      >
+                        {item.tag}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{item.def}</p>
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{item.def}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
 

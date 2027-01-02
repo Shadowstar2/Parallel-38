@@ -64,10 +64,11 @@ export const DistributionCharts: React.FC<DistributionChartsProps> = ({
     { name: 'US Reinf.', value: summary.triggers.usReinforcementPct, color: '#06b6d4' },
   ];
 
-  const charts: Array<{ title: string; subtitle: string; data: BarDatum[] }> = [
+  const charts: Array<{ title: string; subtitle: string; tooltip?: string; data: BarDatum[] }> = [
     {
       title: 'Escalation Distribution',
-      subtitle: 'Max level reached (% of runs)',
+      subtitle: 'L0–L4 = Levels 0–4 (% of runs)',
+      tooltip: 'L0–L4 = Escalation Levels (0 Conventional → 4 Strategic Nuclear)',
       data: escData,
     },
     {
@@ -91,6 +92,7 @@ export const DistributionCharts: React.FC<DistributionChartsProps> = ({
       {charts.map((chart) => (
         <div
           key={chart.title}
+          title={chart.tooltip}
           className="rounded border border-zinc-800 bg-zinc-900/50 p-3.5"
         >
           <div className="mb-2 flex items-baseline justify-between">
