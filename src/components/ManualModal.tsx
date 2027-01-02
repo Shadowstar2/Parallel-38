@@ -63,6 +63,7 @@ const SLIDER_DETAILS: Array<{
   accent: string;
   mechanism: string;
   low: string;
+  mid: string;
   high: string;
 }> = [
   {
@@ -70,6 +71,7 @@ const SLIDER_DETAILS: Array<{
     accent: 'text-cyan-400',
     mechanism: 'Controls US reinforcement arrival delay (delayed/minimal at low end down to rapid early surge) and allied air sortie rate.',
     low: 'Slow or absent reinforcements; ROK shoulders opening weeks with fewer airframes and interceptors.',
+    mid: 'Standard paced reinforcements and balanced allied air support.',
     high: 'Fast reinforcement wave via Busan/Japan, higher air sortie rate, and stronger allied munitions surge.',
   },
   {
@@ -77,6 +79,7 @@ const SLIDER_DETAILS: Array<{
     accent: 'text-amber-400',
     mechanism: 'Sets rules of engagement from defensive-only containment up to deep strikes against rear command posts, rail nodes, and leadership targets.',
     low: 'Restrained, mostly defensive posture; keeps conflict conventional longer (lower nuclear escalation risk).',
+    mid: 'Selective strikes on military targets near the front while avoiding major leadership escalation.',
     high: 'Early deep-strike campaign; degrades DPRK stability faster while increasing nuclear escalation risk.',
   },
   {
@@ -84,6 +87,7 @@ const SLIDER_DETAILS: Array<{
     accent: 'text-red-400',
     mechanism: 'Share of DPRK regime collapse tolerated before PRC buffer troops enter (higher values mean Beijing waits longer before stepping in).',
     low: 'Very tight Beijing red line; PLA buffer intervention triggers early even after modest stability loss.',
+    mid: 'Beijing stays neutral during early fighting and steps in only if North Korea loses substantial ground or stability.',
     high: 'Beijing waits for deep regime collapse before intervening, giving coalition forces more room to advance.',
   },
   {
@@ -91,6 +95,7 @@ const SLIDER_DETAILS: Array<{
     accent: 'text-red-400',
     mechanism: 'Indirect resupply rate of artillery shells, fuel, and electronic warfare (EW) jamming backing DPRK forces.',
     low: 'Minimal rail resupply and weak EW; DPRK munitions and readiness drain more rapidly.',
+    mid: 'Steady but limited flow of munitions, fuel, and diplomatic cover.',
     high: 'Sustained munitions trickle, readiness floor, and EW penalty reducing allied precision and drone efficiency.',
   },
   {
@@ -98,6 +103,7 @@ const SLIDER_DETAILS: Array<{
     accent: 'text-cyan-400',
     mechanism: 'Rear-area basing access, integrated missile defense support, and naval/air munitions replenishment.',
     low: 'Tight interceptor and munitions stockpiles; higher risk of operational pause or munitions exhaustion.',
+    mid: 'Reliable rear basing and partial missile-defense coordination without full-scale surge capacity.',
     high: 'Strong replenishment throughput, better missile interception rate, and faster allied sortie turnaround.',
   },
   {
@@ -105,6 +111,7 @@ const SLIDER_DETAILS: Array<{
     accent: 'text-emerald-400',
     mechanism: 'Shifts combat attrition from manned ROK/US infantry and armor to the expendable drone/unmanned pool.',
     low: 'Lower initial UAV pool; manned brigades absorb more direct ground casualties and armor losses.',
+    mid: 'Balanced mix of manned forces and drones, sharing attrition across both pools.',
     high: 'Larger UAV pool absorbing frontline attrition while drones remain available, preserving human forces.',
   },
   {
@@ -112,6 +119,7 @@ const SLIDER_DETAILS: Array<{
     accent: 'text-amber-400',
     mechanism: 'Raises how readily Pyongyang crosses into nuclear signaling and battlefield nuclear use as regime stability drops.',
     low: 'Regime tolerates deeper conventional setbacks before risking nuclear signaling or battlefield use.',
+    mid: 'Nuclear threats remain possible if the war turns badly, but aren’t triggered at the first setback.',
     high: 'Triggers nuclear signaling, tactical use, and strategic breakdown at much higher remaining stability.',
   },
 ];
@@ -487,12 +495,18 @@ export const ManualModal: React.FC<ManualModalProps> = ({ isOpen, onClose }) => 
                   >
                     <h3 className={`font-mono text-xs font-semibold ${s.accent}`}>{s.name}</h3>
                     <p className="mt-1 text-xs leading-relaxed text-zinc-300">{s.mechanism}</p>
-                    <div className="mt-2 grid grid-cols-1 gap-2 text-[11px] sm:grid-cols-2">
+                    <div className="mt-2 grid grid-cols-1 gap-2 text-[11px] md:grid-cols-3">
                       <div className="rounded border border-zinc-800/80 bg-zinc-950/75 px-2.5 py-1.5 text-zinc-400">
                         <span className="font-mono text-[10px] font-semibold text-cyan-400">
                           Low (0–30):
                         </span>{' '}
                         {s.low}
+                      </div>
+                      <div className="rounded border border-zinc-800/80 bg-zinc-950/75 px-2.5 py-1.5 text-zinc-300">
+                        <span className="font-mono text-[10px] font-semibold text-emerald-400">
+                          Mid (31–69):
+                        </span>{' '}
+                        {s.mid}
                       </div>
                       <div className="rounded border border-zinc-800/80 bg-zinc-950/75 px-2.5 py-1.5 text-zinc-400">
                         <span className="font-mono text-[10px] font-semibold text-amber-400">
