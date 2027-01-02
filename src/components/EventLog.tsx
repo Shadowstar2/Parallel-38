@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Terminal } from 'lucide-react';
 import { TICKS_PER_DAY } from '../sim/engine';
 import type { EventSeverity, SimulationEvent } from '../sim/types';
@@ -8,8 +8,6 @@ interface EventLogProps {
   currentTick: number;
   onSelectTick?: (tick: number) => void;
 }
-
-type LogViewMode = 'live' | 'all';
 
 const SEVERITY_STYLE: Record<EventSeverity, { badge: string; text: string; label: string }> = {
   info: {
@@ -39,17 +37,40 @@ export const EventLog: React.FC<EventLogProps> = ({
   currentTick,
   onSelectTick,
 }) => {
-  const [mode, setMode] = useState<LogViewMode>('live');
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const rowRefs = useRef<Array<HTMLElement | null>>([]);
 
-  const visibleEvents = useMemo(
-    () => (mode === 'live' ? events.filter((ev) => ev.tick <= currentTick) : events),
-    [events, currentTick, mode]
-  );
+  const { reachedCount, latestReachedIdx } = useMemo(() => {
+    let count = 0;
+    let lastIdx = -1;
+    for (let i = 0; i < events.length; i++) {
+      if (events[i].tick <= currentTick) {
+        count++;
+        lastIdx = i;
+      }
+    }
+    return { reachedCount: count, latestReachedIdx: lastIdx };
+  }, [events, currentTick]);
 
-  const counterText =
-    mode === 'live'
-      ? `${visibleEvents.length} / ${events.length} events`
-      : `${events.length} events`;
+  // Smoothly scroll only the inner log container to the latest reached event
+  useEffect(() => {
+    if (latestReachedIdx < 0) return;
+    const container = containerRef.current;
+    const targetRow = rowRefs.current[latestReachedIdx];
+    if (!container || !targetRow) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const rowRect = targetRow.getBoundingClientRect();
+    const padding = 4;
+
+    if (rowRect.bottom > containerRect.bottom - padding) {
+      const nextTop = container.scrollTop + (rowRect.bottom - containerRect.bottom) + padding;
+      container.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' });
+    } else if (rowRect.top < containerRect.top + padding) {
+      const nextTop = container.scrollTop - (containerRect.top - rowRect.top) - padding;
+      container.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' });
+    }
+  }, [currentTick, latestReachedIdx]);
 
   return (
     <section className="rounded border border-zinc-800 bg-zinc-900/50 p-4">
@@ -60,58 +81,33 @@ export const EventLog: React.FC<EventLogProps> = ({
             Operational Event Log
           </h3>
         </div>
-
-        <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[10px] tabular-nums text-zinc-500">
-            {counterText}
-          </span>
-          <div
-            className="flex items-center rounded border border-zinc-800 bg-zinc-950 p-0.5 font-mono text-[10px]"
-            role="group"
-            aria-label="Event log view mode"
-          >
-            <button
-              type="button"
-              onClick={() => setMode('live')}
-              className={`rounded px-2 py-0.5 transition-colors cursor-pointer ${
-                mode === 'live'
-                  ? 'bg-zinc-800 text-amber-300'
-                  : 'text-zinc-500 hover:text-zinc-300'
-              }`}
-            >
-              Live
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('all')}
-              className={`rounded px-2 py-0.5 transition-colors cursor-pointer ${
-                mode === 'all'
-                  ? 'bg-zinc-800 text-amber-300'
-                  : 'text-zinc-500 hover:text-zinc-300'
-              }`}
-            >
-              All
-            </button>
-          </div>
-        </div>
+        <span className="font-mono text-[10px] tabular-nums text-zinc-500">
+          {reachedCount} / {events.length} events
+        </span>
       </div>
 
-      <div className="max-h-60 space-y-1.5 overflow-y-auto pr-1 font-mono text-[11px]">
-        {visibleEvents.length === 0 ? (
-          <div className="py-4 text-center text-zinc-500">
-            No events recorded up to tick T{String(currentTick).padStart(3, '0')}.
-          </div>
+      <div
+        ref={containerRef}
+        className="max-h-60 space-y-1.5 overflow-y-auto pr-1 font-mono text-[11px]"
+      >
+        {events.length === 0 ? (
+          <div className="py-4 text-center text-zinc-500">No events logged.</div>
         ) : (
-          visibleEvents.map((ev, idx) => {
+          events.map((ev, idx) => {
             const style = SEVERITY_STYLE[ev.severity];
-            const isFuture = mode === 'all' && ev.tick > currentTick;
-            const isClickable = mode === 'all' && typeof onSelectTick === 'function';
+            const isFuture = ev.tick > currentTick;
+            const isLatest = idx === latestReachedIdx;
+            const isClickable = typeof onSelectTick === 'function';
             const day = (ev.tick / TICKS_PER_DAY).toFixed(2);
-            const rowClasses = `flex w-full items-start gap-2.5 rounded border border-zinc-800/70 bg-zinc-950/70 px-2.5 py-1.5 text-left transition-all ${
-              isFuture ? 'opacity-40' : 'opacity-100'
+            const rowClasses = `flex w-full items-start gap-2.5 rounded border px-2.5 py-1.5 text-left transition-all ${
+              isFuture
+                ? 'border-zinc-800/70 bg-zinc-950/70 opacity-40'
+                : isLatest
+                  ? 'border-amber-500/45 bg-zinc-950 opacity-100'
+                  : 'border-zinc-700/80 bg-zinc-950/90 opacity-100'
             } ${
               isClickable
-                ? 'cursor-pointer hover:border-amber-500/40 hover:bg-zinc-900/90 hover:opacity-100'
+                ? 'cursor-pointer hover:border-amber-500/50 hover:bg-zinc-900/90 hover:opacity-100'
                 : ''
             }`;
 
@@ -133,6 +129,10 @@ export const EventLog: React.FC<EventLogProps> = ({
               return (
                 <button
                   key={`${ev.tick}-${idx}`}
+                  ref={(el) => {
+                    rowRefs.current[idx] = el;
+                  }}
+                  data-tick={ev.tick}
                   type="button"
                   onClick={() => onSelectTick(ev.tick)}
                   title={`Jump timeline to Day ${day} (T${ev.tick})`}
@@ -144,7 +144,14 @@ export const EventLog: React.FC<EventLogProps> = ({
             }
 
             return (
-              <div key={`${ev.tick}-${idx}`} className={rowClasses}>
+              <div
+                key={`${ev.tick}-${idx}`}
+                ref={(el) => {
+                  rowRefs.current[idx] = el;
+                }}
+                data-tick={ev.tick}
+                className={rowClasses}
+              >
                 {content}
               </div>
             );
